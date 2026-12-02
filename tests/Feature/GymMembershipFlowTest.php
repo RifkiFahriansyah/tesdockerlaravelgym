@@ -257,4 +257,35 @@ class GymMembershipFlowTest extends TestCase
 
         $this->assertDatabaseMissing('announcements', ['id' => $announcement->id]);
     }
+
+    public function test_admin_dashboard_supports_search_and_pagination(): void
+    {
+        $admin = User::factory()->create([
+            'role' => User::ROLE_ADMIN,
+            'account_status' => User::ACCOUNT_APPROVED,
+        ]);
+
+        User::factory()->count(12)->create([
+            'role' => User::ROLE_MEMBER,
+            'account_status' => User::ACCOUNT_PENDING,
+        ]);
+
+        User::factory()->create([
+            'name' => 'Zlatan Khusus',
+            'email' => 'zlatan.khusus@example.test',
+            'role' => User::ROLE_MEMBER,
+            'account_status' => User::ACCOUNT_PENDING,
+        ]);
+
+        // Halaman 1 menampilkan maksimal 10 data per halaman
+        $pageOne = $this->actingAs($admin)->get(route('admin.dashboard'));
+        $pageOne->assertOk();
+        $pageOne->assertSee('accounts_page=2');
+
+        // Pencarian akun memfilter hasil secara tepat
+        $search = $this->actingAs($admin)->get(route('admin.dashboard', ['search_account' => 'Zlatan Khusus']));
+        $search->assertOk();
+        $search->assertSee('Zlatan Khusus');
+        $search->assertSee('zlatan.khusus@example.test');
+    }
 }

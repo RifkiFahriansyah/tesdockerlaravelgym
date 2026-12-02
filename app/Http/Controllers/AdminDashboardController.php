@@ -13,33 +13,81 @@ use Illuminate\View\View;
 
 class AdminDashboardController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $searchAccount = trim((string) $request->query('search_account', ''));
+        $searchApplication = trim((string) $request->query('search_application', ''));
+        $searchPayment = trim((string) $request->query('search_payment', ''));
+        $searchAnnouncement = trim((string) $request->query('search_announcement', ''));
+
         $accounts = User::query()
             ->where('role', User::ROLE_MEMBER)
+            ->when($searchAccount !== '', function ($query) use ($searchAccount) {
+                $query->where(function ($q) use ($searchAccount) {
+                    $q->where('name', 'like', "%{$searchAccount}%")
+                        ->orWhere('email', 'like', "%{$searchAccount}%")
+                        ->orWhere('phone', 'like', "%{$searchAccount}%");
+                });
+            })
             ->latest()
-            ->get();
+            ->paginate(10, ['*'], 'accounts_page')
+            ->withQueryString()
+            ->fragment('antrean-akun');
 
         $applications = MemberApplication::query()
             ->with('user')
+            ->when($searchApplication !== '', function ($query) use ($searchApplication) {
+                $query->where(function ($q) use ($searchApplication) {
+                    $q->where('package_name', 'like', "%{$searchApplication}%")
+                        ->orWhereHas('user', function ($uq) use ($searchApplication) {
+                            $uq->where('name', 'like', "%{$searchApplication}%")
+                                ->orWhere('email', 'like', "%{$searchApplication}%");
+                        });
+                });
+            })
             ->latest()
-            ->get();
+            ->paginate(10, ['*'], 'applications_page')
+            ->withQueryString()
+            ->fragment('antrean-pengajuan');
 
         $payments = Payment::query()
             ->with(['user', 'memberApplication'])
+            ->when($searchPayment !== '', function ($query) use ($searchPayment) {
+                $query->where(function ($q) use ($searchPayment) {
+                    $q->where('sender_name', 'like', "%{$searchPayment}%")
+                        ->orWhere('payment_method', 'like', "%{$searchPayment}%")
+                        ->orWhereHas('user', function ($uq) use ($searchPayment) {
+                            $uq->where('name', 'like', "%{$searchPayment}%")
+                                ->orWhere('email', 'like', "%{$searchPayment}%");
+                        });
+                });
+            })
             ->latest()
-            ->get();
+            ->paginate(10, ['*'], 'payments_page')
+            ->withQueryString()
+            ->fragment('antrean-pembayaran');
 
         $announcements = Announcement::query()
             ->with('author')
+            ->when($searchAnnouncement !== '', function ($query) use ($searchAnnouncement) {
+                $query->where(function ($q) use ($searchAnnouncement) {
+                    $q->where('title', 'like', "%{$searchAnnouncement}%")
+                        ->orWhere('category', 'like', "%{$searchAnnouncement}%")
+                        ->orWhere('content', 'like', "%{$searchAnnouncement}%");
+                });
+            })
             ->latest()
-            ->get();
+            ->paginate(10, ['*'], 'announcements_page')
+            ->withQueryString()
+            ->fragment('kelola-pengumuman');
 
         $stats = [
-            'pending_accounts' => $accounts->where('account_status', User::ACCOUNT_PENDING)->count(),
-            'pending_applications' => $applications->where('status', MemberApplication::STATUS_PENDING)->count(),
-            'pending_payments' => $payments->where('status', Payment::STATUS_PENDING)->count(),
-            'active_members' => $applications->where('membership_status', MemberApplication::MEMBERSHIP_ACTIVE)->count(),
+            'pending_accounts' => User::where('role', User::ROLE_MEMBER)
+                ->where('account_status', User::ACCOUNT_PENDING)
+                ->count(),
+            'pending_applications' => MemberApplication::where('status', MemberApplication::STATUS_PENDING)->count(),
+            'pending_payments' => Payment::where('status', Payment::STATUS_PENDING)->count(),
+            'active_members' => MemberApplication::where('membership_status', MemberApplication::MEMBERSHIP_ACTIVE)->count(),
         ];
 
         return view('admin.dashboard', compact(
@@ -47,7 +95,11 @@ class AdminDashboardController extends Controller
             'applications',
             'payments',
             'announcements',
-            'stats'
+            'stats',
+            'searchAccount',
+            'searchApplication',
+            'searchPayment',
+            'searchAnnouncement'
         ));
     }
 

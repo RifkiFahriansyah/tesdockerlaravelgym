@@ -43,16 +43,39 @@
 
     {{-- 1. Antrean Verifikasi Akun --}}
     <section id="antrean-akun" class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div class="border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+        <div class="border-b border-slate-200 px-6 py-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
                 <h2 class="text-lg font-bold text-slate-900">1. Antrean Verifikasi Akun</h2>
                 <p class="text-xs text-slate-500">Buka detail calon member sebelum menyetujui atau menolak akun.</p>
             </div>
-            <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{{ $accounts->count() }} data</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <form method="GET" action="{{ route('admin.dashboard') }}#antrean-akun" class="flex items-center gap-2">
+                    <input type="hidden" name="search_application" value="{{ $searchApplication }}">
+                    <input type="hidden" name="search_payment" value="{{ $searchPayment }}">
+                    <input type="hidden" name="search_announcement" value="{{ $searchAnnouncement }}">
+                    <label for="search_account" class="sr-only">Cari akun</label>
+                    <input id="search_account" name="search_account" type="search" value="{{ $searchAccount }}"
+                           placeholder="Cari nama, email, atau HP..."
+                           class="w-48 sm:w-56 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none">
+                    <button type="submit"
+                            class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-lime-400 hover:bg-slate-800 transition">
+                        Cari
+                    </button>
+                    @if ($searchAccount !== '')
+                        <a href="{{ route('admin.dashboard', array_filter(['search_application' => $searchApplication, 'search_payment' => $searchPayment, 'search_announcement' => $searchAnnouncement])) }}#antrean-akun"
+                           class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                            Reset
+                        </a>
+                    @endif
+                </form>
+                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{{ $accounts->total() }} data</span>
+            </div>
         </div>
 
         @if ($accounts->isEmpty())
-            <div class="p-6 text-sm text-slate-600">Belum ada pendaftaran akun calon member.</div>
+            <div class="p-6 text-sm text-slate-600">
+                {{ $searchAccount !== '' ? 'Tidak ada akun yang cocok dengan pencarian "' . $searchAccount . '".' : 'Belum ada pendaftaran akun calon member.' }}
+            </div>
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
@@ -86,21 +109,49 @@
                     </tbody>
                 </table>
             </div>
+            @if ($accounts->hasPages())
+                <div class="border-t border-slate-200 bg-slate-50 px-6 py-3">
+                    {{ $accounts->links() }}
+                </div>
+            @endif
         @endif
     </section>
 
     {{-- 2. Antrean Pendaftaran Member --}}
     <section id="antrean-pengajuan" class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div class="border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+        <div class="border-b border-slate-200 px-6 py-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
                 <h2 class="text-lg font-bold text-slate-900">2. Antrean Pengajuan Pendaftaran Member</h2>
                 <p class="text-xs text-slate-500">Tinjau paket, data kontak, dan tujuan latihan sebelum memutuskan.</p>
             </div>
-            <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{{ $applications->count() }} data</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <form method="GET" action="{{ route('admin.dashboard') }}#antrean-pengajuan" class="flex items-center gap-2">
+                    <input type="hidden" name="search_account" value="{{ $searchAccount }}">
+                    <input type="hidden" name="search_payment" value="{{ $searchPayment }}">
+                    <input type="hidden" name="search_announcement" value="{{ $searchAnnouncement }}">
+                    <label for="search_application" class="sr-only">Cari pengajuan member</label>
+                    <input id="search_application" name="search_application" type="search" value="{{ $searchApplication }}"
+                           placeholder="Cari nama, email, atau paket..."
+                           class="w-48 sm:w-56 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none">
+                    <button type="submit"
+                            class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-lime-400 hover:bg-slate-800 transition">
+                        Cari
+                    </button>
+                    @if ($searchApplication !== '')
+                        <a href="{{ route('admin.dashboard', array_filter(['search_account' => $searchAccount, 'search_payment' => $searchPayment, 'search_announcement' => $searchAnnouncement])) }}#antrean-pengajuan"
+                           class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                            Reset
+                        </a>
+                    @endif
+                </form>
+                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{{ $applications->total() }} data</span>
+            </div>
         </div>
 
         @if ($applications->isEmpty())
-            <div class="p-6 text-sm text-slate-600">Belum ada pengajuan pendaftaran member.</div>
+            <div class="p-6 text-sm text-slate-600">
+                {{ $searchApplication !== '' ? 'Tidak ada pengajuan member yang cocok dengan pencarian "' . $searchApplication . '".' : 'Belum ada pengajuan pendaftaran member.' }}
+            </div>
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
@@ -139,21 +190,49 @@
                     </tbody>
                 </table>
             </div>
+            @if ($applications->hasPages())
+                <div class="border-t border-slate-200 bg-slate-50 px-6 py-3">
+                    {{ $applications->links() }}
+                </div>
+            @endif
         @endif
     </section>
 
     {{-- 3. Antrean Verifikasi Pembayaran --}}
     <section id="antrean-pembayaran" class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div class="border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+        <div class="border-b border-slate-200 px-6 py-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
                 <h2 class="text-lg font-bold text-slate-900">3. Antrean Konfirmasi Pembayaran</h2>
                 <p class="text-xs text-slate-500">Periksa nominal, metode, dan bukti bayar sebelum mengaktifkan keanggotaan.</p>
             </div>
-            <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{{ $payments->count() }} data</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <form method="GET" action="{{ route('admin.dashboard') }}#antrean-pembayaran" class="flex items-center gap-2">
+                    <input type="hidden" name="search_account" value="{{ $searchAccount }}">
+                    <input type="hidden" name="search_application" value="{{ $searchApplication }}">
+                    <input type="hidden" name="search_announcement" value="{{ $searchAnnouncement }}">
+                    <label for="search_payment" class="sr-only">Cari pembayaran</label>
+                    <input id="search_payment" name="search_payment" type="search" value="{{ $searchPayment }}"
+                           placeholder="Cari member, pengirim, metode..."
+                           class="w-48 sm:w-56 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none">
+                    <button type="submit"
+                            class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-lime-400 hover:bg-slate-800 transition">
+                        Cari
+                    </button>
+                    @if ($searchPayment !== '')
+                        <a href="{{ route('admin.dashboard', array_filter(['search_account' => $searchAccount, 'search_application' => $searchApplication, 'search_announcement' => $searchAnnouncement])) }}#antrean-pembayaran"
+                           class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                            Reset
+                        </a>
+                    @endif
+                </form>
+                <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{{ $payments->total() }} data</span>
+            </div>
         </div>
 
         @if ($payments->isEmpty())
-            <div class="p-6 text-sm text-slate-600">Belum ada konfirmasi pembayaran yang masuk.</div>
+            <div class="p-6 text-sm text-slate-600">
+                {{ $searchPayment !== '' ? 'Tidak ada pembayaran yang cocok dengan pencarian "' . $searchPayment . '".' : 'Belum ada konfirmasi pembayaran yang masuk.' }}
+            </div>
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
@@ -192,24 +271,52 @@
                     </tbody>
                 </table>
             </div>
+            @if ($payments->hasPages())
+                <div class="border-t border-slate-200 bg-slate-50 px-6 py-3">
+                    {{ $payments->links() }}
+                </div>
+            @endif
         @endif
     </section>
 
     {{-- 4. Kelola Pengumuman (CRUD) --}}
     <section id="kelola-pengumuman" class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div class="border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="border-b border-slate-200 px-6 py-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
                 <h2 class="text-lg font-bold text-slate-900">4. Kelola Pengumuman</h2>
                 <p class="text-xs text-slate-500">Tambah, ubah, atau hapus pengumuman untuk calon member dan halaman publik.</p>
             </div>
-            <a href="{{ route('admin.announcements.create') }}"
-               class="inline-flex items-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-bold text-lime-400 hover:bg-slate-800 transition">
-                + Tambah Pengumuman
-            </a>
+            <div class="flex flex-wrap items-center gap-2">
+                <form method="GET" action="{{ route('admin.dashboard') }}#kelola-pengumuman" class="flex items-center gap-2">
+                    <input type="hidden" name="search_account" value="{{ $searchAccount }}">
+                    <input type="hidden" name="search_application" value="{{ $searchApplication }}">
+                    <input type="hidden" name="search_payment" value="{{ $searchPayment }}">
+                    <label for="search_announcement" class="sr-only">Cari pengumuman</label>
+                    <input id="search_announcement" name="search_announcement" type="search" value="{{ $searchAnnouncement }}"
+                           placeholder="Cari judul atau kategori..."
+                           class="w-48 sm:w-56 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-slate-900 focus:outline-none">
+                    <button type="submit"
+                            class="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-bold text-lime-400 hover:bg-slate-800 transition">
+                        Cari
+                    </button>
+                    @if ($searchAnnouncement !== '')
+                        <a href="{{ route('admin.dashboard', array_filter(['search_account' => $searchAccount, 'search_application' => $searchApplication, 'search_payment' => $searchPayment])) }}#kelola-pengumuman"
+                           class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100">
+                            Reset
+                        </a>
+                    @endif
+                </form>
+                <a href="{{ route('admin.announcements.create') }}"
+                   class="inline-flex items-center rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-bold text-lime-400 hover:bg-slate-800 transition">
+                    + Tambah Pengumuman
+                </a>
+            </div>
         </div>
 
         @if ($announcements->isEmpty())
-            <div class="p-6 text-sm text-slate-600">Belum ada pengumuman. Klik tombol "+ Tambah Pengumuman" untuk membuat baru.</div>
+            <div class="p-6 text-sm text-slate-600">
+                {{ $searchAnnouncement !== '' ? 'Tidak ada pengumuman yang cocok dengan pencarian "' . $searchAnnouncement . '".' : 'Belum ada pengumuman. Klik tombol "+ Tambah Pengumuman" untuk membuat baru.' }}
+            </div>
         @else
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-sm">
@@ -257,6 +364,11 @@
                     </tbody>
                 </table>
             </div>
+            @if ($announcements->hasPages())
+                <div class="border-t border-slate-200 bg-slate-50 px-6 py-3">
+                    {{ $announcements->links() }}
+                </div>
+            @endif
         @endif
     </section>
 </div>
